@@ -13,6 +13,7 @@ import {
   Server,
   Mail,
   SlidersHorizontal,
+  Cloud,
 } from 'lucide-react';
 import schoolsData from '../data/schools.json';
 import { SEED_PRE_LAW_MILESTONES } from '../data/seedTimeline';
@@ -41,6 +42,12 @@ import { ScholarshipModelerTab } from './ScholarshipModelerTab';
 import { OutcomesComparisonTab } from './OutcomesComparisonTab';
 import { PreLawRoadmapTab } from './PreLawRoadmapTab';
 import { EmailTemplateModal, getLocalIsoDate } from './EmailTemplateModal';
+import { CloudSyncModal } from './CloudSyncModal';
+import {
+  CloudSyncConfig,
+  pullCloudSyncGist,
+  pushCloudSyncGist,
+} from '../utils/cloudSync';
 
 type MainWorkspaceTab = 'schools' | 'scholarships' | 'outcomes' | 'roadmap';
 
@@ -54,6 +61,7 @@ const STORAGE_KEYS = {
   MILESTONES: 'law2029_prelaw_milestones_v1',
   PREP_BUDGET: 'law2029_prep_budget_v1',
   OUTREACH: 'law2029_outreach_logs_v1',
+  CLOUD_SYNC: 'law2029_cloud_sync_config_v1',
 };
 
 const DEFAULT_FILTERS: FilterState = {
@@ -163,10 +171,29 @@ export const App: React.FC = () => {
     undefined
   );
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
+  const [isCloudModalOpen, setIsCloudModalOpen] = useState(false);
   const [lanSyncStatus, setLanSyncStatus] = useState<
     'connecting' | 'synced' | 'local-only'
   >('connecting');
+  const [cloudSyncStatus, setCloudSyncStatus] = useState<
+    'unconfigured' | 'synced' | 'syncing' | 'error'
+  >('unconfigured');
+  const [lastCloudSyncTime, setLastCloudSyncTime] = useState<string | null>(
+    null
+  );
   const hydratedFromServerRef = useRef(false);
+  const hydratedFromCloudRef = useRef(false);
+
+  const [cloudConfig, setCloudConfig] = useState<CloudSyncConfig>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEYS.CLOUD_SYNC);
+      return saved
+        ? JSON.parse(saved)
+        : { gistId: '', githubToken: '', autoSync: true };
+    } catch {
+      return { gistId: '', githubToken: '', autoSync: true };
+    }
+  });
 
   // Persisted State
   const [profile, setProfile] = useState<CandidateProfile>(() => {
@@ -259,31 +286,101 @@ export const App: React.FC = () => {
     }
   );
 
-  // 1. Hydrate from shared Vite LAN file endpoint (`/api/user-state` -> `data/user-state.json`)
+  const applyRemoteStatePayload = (s: Record<string, unknown>) => {
+    if (s.profile) setProfile(s.profile as CandidateProfile);
+    if (Array.isArray(s.favoriteSchoolIds))
+      setFavoriteSchoolIds(s.favoriteSchoolIds as string[]);
+    if (Array.isArray(s.comparisonSchoolIds))
+      setComparisonSchoolIds(s.comparisonSchoolIds as string[]);
+    if (s.customGrantOverrides && typeof s.customGrantOverrides === 'object')
+      setCustomGrantOverrides(
+        s.customGrantOverrides as Record<string, number>
+      );
+    if (s.applicationStatuses && typeof s.applicationStatuses === 'object')
+      setApplicationStatuses(
+        s.applicationStatuses as Record<string, ApplicationStatus>
+      );
+    if (s.customNotes && typeof s.customNotes === 'object')
+      setCustomNotes(s.customNotes as Record<string, string>);
+    if (Array.isArray(s.milestones))
+      setMilestones(
+        mergeMilestonesWithSeed(s.milestones as PreLawMilestone[])
+      );
+    if (typeof s.prepBudgetCeiling === 'number')
+      setPrepBudgetCeiling(s.prepBudgetCeiling);
+    if (Array.isArray(s.outreachLogs))
+      setOutreachLogs(s.outreachLogs as AdmissionsOutreachLog[]);
+  };
+
+  // 1a. Check URL for `#sync=gistId:token` or `?gist=gistId` magic link parameters & pull Cloud Gist
+  useEffect(() => {
+    let activeConfig = cloudConfig;
+    const url = new URL(window.location.href);
+    const hash = url.hash;
+
+    if (hash.startsWith('#sync=')) {
+      const raw = hash.slice('#sync='.length);
+      const [gId, tok] = raw.split(':').map((part) => decodeURIComponent(part || ''));
+      if (gId) {
+        activeConfig = {
+          gistId: gId,
+          githubToken: tok || activeConfig.githubToken,
+          autoSync: true,
+        };
+        setCloudConfig(activeConfig);
+        localStorage.setItem(
+          STORAGE_KEYS.CLOUD_SYNC,
+          JSON.stringify(activeConfig)
+        );
+        // Strip secret hash from address bar immediately
+        window.history.replaceState(
+          null,
+          '',
+          `${url.pathname}${url.search}`
+        );
+      }
+    } else if (url.searchParams.get('gist')) {
+      const gId = url.searchParams.get('gist')!;
+      if (gId && gId !== activeConfig.gistId) {
+        activeConfig = { ...activeConfig, gistId: gId };
+        setCloudConfig(activeConfig);
+        localStorage.setItem(
+          STORAGE_KEYS.CLOUD_SYNC,
+          JSON.stringify(activeConfig)
+        );
+      }
+    }
+
+    if (!activeConfig.gistId) {
+      hydratedFromCloudRef.current = true;
+      return;
+    }
+
+    setCloudSyncStatus('syncing');
+    pullCloudSyncGist(activeConfig.gistId, activeConfig.githubToken)
+      .then((remote) => {
+        if (remote) {
+          applyRemoteStatePayload(remote);
+        }
+        hydratedFromCloudRef.current = true;
+        setCloudSyncStatus('synced');
+        setLastCloudSyncTime(new Date().toLocaleTimeString());
+      })
+      .catch(() => {
+        hydratedFromCloudRef.current = true;
+        setCloudSyncStatus('error');
+      });
+  }, []);
+
+  // 1b. Hydrate from shared Vite LAN file endpoint (`/api/user-state` -> `data/user-state.json`)
   useEffect(() => {
     let cancelled = false;
     fetch('/api/user-state')
       .then((res) => (res.ok ? res.json() : Promise.reject()))
       .then((data) => {
         if (cancelled) return;
-        if (data?.exists && data.state) {
-          const s = data.state;
-          if (s.profile) setProfile(s.profile);
-          if (Array.isArray(s.favoriteSchoolIds))
-            setFavoriteSchoolIds(s.favoriteSchoolIds);
-          if (Array.isArray(s.comparisonSchoolIds))
-            setComparisonSchoolIds(s.comparisonSchoolIds);
-          if (s.customGrantOverrides && typeof s.customGrantOverrides === 'object')
-            setCustomGrantOverrides(s.customGrantOverrides);
-          if (s.applicationStatuses && typeof s.applicationStatuses === 'object')
-            setApplicationStatuses(s.applicationStatuses);
-          if (s.customNotes && typeof s.customNotes === 'object')
-            setCustomNotes(s.customNotes);
-          if (Array.isArray(s.milestones))
-            setMilestones(mergeMilestonesWithSeed(s.milestones));
-          if (typeof s.prepBudgetCeiling === 'number')
-            setPrepBudgetCeiling(s.prepBudgetCeiling);
-          if (Array.isArray(s.outreachLogs)) setOutreachLogs(s.outreachLogs);
+        if (data?.exists && data.state && !cloudConfig.gistId) {
+          applyRemoteStatePayload(data.state);
         }
         hydratedFromServerRef.current = true;
         setLanSyncStatus('synced');
@@ -298,7 +395,7 @@ export const App: React.FC = () => {
     };
   }, []);
 
-  // 2. Sync state changes to both localStorage and POST /api/user-state
+  // 2. Sync state changes to localStorage, LAN `/api/user-state`, and GitHub Gist Cloud Sync
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.PROFILE, JSON.stringify(profile));
     localStorage.setItem(
@@ -328,29 +425,55 @@ export const App: React.FC = () => {
     );
     localStorage.setItem(STORAGE_KEYS.OUTREACH, JSON.stringify(outreachLogs));
 
-    if (!hydratedFromServerRef.current) return;
+    const payload = {
+      profile,
+      favoriteSchoolIds,
+      comparisonSchoolIds,
+      customGrantOverrides,
+      applicationStatuses,
+      customNotes,
+      milestones,
+      prepBudgetCeiling,
+      outreachLogs,
+    };
 
-    fetch('/api/user-state', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        profile,
-        favoriteSchoolIds,
-        comparisonSchoolIds,
-        customGrantOverrides,
-        applicationStatuses,
-        customNotes,
-        milestones,
-        prepBudgetCeiling,
-        outreachLogs,
-      }),
-    })
-      .then((res) => {
-        if (res.ok) setLanSyncStatus('synced');
+    if (hydratedFromServerRef.current) {
+      fetch('/api/user-state', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
       })
-      .catch(() => {
-        setLanSyncStatus('local-only');
-      });
+        .then((res) => {
+          if (res.ok) setLanSyncStatus('synced');
+        })
+        .catch(() => {
+          setLanSyncStatus('local-only');
+        });
+    }
+
+    if (
+      hydratedFromCloudRef.current &&
+      cloudConfig.autoSync &&
+      cloudConfig.gistId.trim() &&
+      cloudConfig.githubToken.trim()
+    ) {
+      const timer = setTimeout(() => {
+        setCloudSyncStatus('syncing');
+        pushCloudSyncGist(
+          cloudConfig.gistId,
+          cloudConfig.githubToken,
+          payload
+        )
+          .then(() => {
+            setCloudSyncStatus('synced');
+            setLastCloudSyncTime(new Date().toLocaleTimeString());
+          })
+          .catch(() => {
+            setCloudSyncStatus('error');
+          });
+      }, 900);
+      return () => clearTimeout(timer);
+    }
   }, [
     profile,
     favoriteSchoolIds,
@@ -361,6 +484,7 @@ export const App: React.FC = () => {
     milestones,
     prepBudgetCeiling,
     outreachLogs,
+    cloudConfig,
   ]);
 
   const filteredSchools = useMemo(() => {
@@ -867,18 +991,43 @@ export const App: React.FC = () => {
             </div>
 
             <div className="flex flex-wrap items-center gap-2 text-xs text-blue-200">
+              <button
+                type="button"
+                onClick={() => setIsCloudModalOpen(true)}
+                title="Configure or view Moravian <-> Home Cloud Sync status"
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold border transition-colors ${
+                  cloudConfig.gistId && cloudSyncStatus === 'synced'
+                    ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40 hover:bg-emerald-500/30'
+                    : cloudConfig.gistId && cloudSyncStatus === 'syncing'
+                    ? 'bg-blue-500/20 text-blue-200 border-blue-400/40'
+                    : cloudConfig.gistId && cloudSyncStatus === 'error'
+                    ? 'bg-rose-500/20 text-rose-200 border-rose-400/40'
+                    : 'bg-amber-500/20 text-amber-200 border-amber-400/40 hover:bg-amber-500/30'
+                }`}
+              >
+                <Cloud className="h-3.5 w-3.5" />
+                <span>
+                  {cloudConfig.gistId
+                    ? cloudSyncStatus === 'syncing'
+                      ? 'Cloud Syncing...'
+                      : cloudSyncStatus === 'error'
+                      ? 'Cloud Sync Error (Click)'
+                      : 'Cloud Sync Active'
+                    : 'Setup Moravian Cloud Sync'}
+                </span>
+              </button>
               {lanSyncStatus === 'synced' ? (
                 <span
                   title="Shared across all devices on your local network via data/user-state.json"
                   className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-2.5 py-1 text-[11px] font-semibold text-emerald-200 border border-emerald-400/30"
                 >
                   <Server className="h-3.5 w-3.5 text-emerald-300" />
-                  <span>LAN Shared File Sync Active</span>
+                  <span>LAN Sync Active</span>
                 </span>
               ) : (
                 <span className="inline-flex items-center gap-1.5 mr-1">
                   <CheckCircle2 className="h-4 w-4 text-emerald-400" />
-                  <span>Local Storage Active</span>
+                  <span>Local Saved</span>
                 </span>
               )}
               <button
@@ -1079,6 +1228,37 @@ export const App: React.FC = () => {
         onUpdateProfile={setProfile}
         onClose={() => setIsEmailModalOpen(false)}
         onLogOutreach={(log) => setOutreachLogs((prev) => [log, ...prev])}
+      />
+
+      {/* Moravian <-> Home Cloud Sync Modal */}
+      <CloudSyncModal
+        isOpen={isCloudModalOpen}
+        config={cloudConfig}
+        currentStatePayload={{
+          profile,
+          favoriteSchoolIds,
+          comparisonSchoolIds,
+          customGrantOverrides,
+          applicationStatuses,
+          customNotes,
+          milestones,
+          prepBudgetCeiling,
+          outreachLogs,
+        }}
+        lastSyncedAt={lastCloudSyncTime}
+        onSaveConfig={(nextCfg) => {
+          setCloudConfig(nextCfg);
+          localStorage.setItem(
+            STORAGE_KEYS.CLOUD_SYNC,
+            JSON.stringify(nextCfg)
+          );
+        }}
+        onHydrateState={applyRemoteStatePayload}
+        onMarkSynced={() => {
+          setCloudSyncStatus('synced');
+          setLastCloudSyncTime(new Date().toLocaleTimeString());
+        }}
+        onClose={() => setIsCloudModalOpen(false)}
       />
     </div>
   );
