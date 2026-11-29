@@ -22,6 +22,7 @@ import {
   LawSchool,
 } from '../types/lawSchool';
 import { AdmissionsOutreachLog, ApplicationStatus } from '../types/applicant';
+import { IS_DEMO_MODE } from '../utils/demoMode';
 
 interface SchoolDetailDrawerProps {
   school: LawSchool | null;
@@ -237,7 +238,9 @@ export const SchoolDetailDrawer: React.FC<SchoolDetailDrawerProps> = ({
           {/* Strengths Summary */}
           <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#1E3A8A]">
-              Why It Fits Kate (Moravian Political Science &rarr; J.D.)
+              {IS_DEMO_MODE
+                ? 'Program Strengths & Fit (Political Science → J.D.)'
+                : 'Why It Fits Kate (Moravian Political Science → J.D.)'}
             </h3>
             <p className="mt-1.5 text-xs leading-relaxed text-slate-800">
               {school.strengthsSummary}
@@ -287,7 +290,7 @@ export const SchoolDetailDrawer: React.FC<SchoolDetailDrawerProps> = ({
             <div className="flex items-center justify-between">
               <h3 className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-slate-500">
                 <Scale className="h-4 w-4 text-slate-400" />
-                ABA 509 Percentiles vs. Kate ({candidateLsat} /{' '}
+                ABA 509 Percentiles vs. {IS_DEMO_MODE ? 'Applicant' : 'Kate'} ({candidateLsat} /{' '}
                 {candidateGpa.toFixed(2)})
               </h3>
               <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-800">
@@ -307,7 +310,7 @@ export const SchoolDetailDrawer: React.FC<SchoolDetailDrawerProps> = ({
                   &bull; {school.admissions.lsat75}
                 </div>
                 <div className="mt-1 text-[11px] text-slate-500">
-                  Kate&apos;s LSAT ({candidateLsat}) is{' '}
+                  {IS_DEMO_MODE ? "Applicant's" : "Kate's"} LSAT ({candidateLsat}) is{' '}
                   <strong>
                     {candidateLsat >= school.admissions.lsat75
                       ? 'at/above 75th percentile'
@@ -331,7 +334,7 @@ export const SchoolDetailDrawer: React.FC<SchoolDetailDrawerProps> = ({
                   &bull; {school.admissions.gpa75.toFixed(2)}
                 </div>
                 <div className="mt-1 text-[11px] text-slate-500">
-                  Kate&apos;s GPA ({candidateGpa.toFixed(2)}) is{' '}
+                  {IS_DEMO_MODE ? "Applicant's" : "Kate's"} GPA ({candidateGpa.toFixed(2)}) is{' '}
                   <strong>
                     {candidateGpa >= school.admissions.gpa75
                       ? 'at/above 75th percentile'
@@ -527,7 +530,9 @@ export const SchoolDetailDrawer: React.FC<SchoolDetailDrawerProps> = ({
           <div className="rounded-xl border border-slate-200 bg-white p-4">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Kate&apos;s Campus Tour &amp; Fit Notes
+                {IS_DEMO_MODE
+                  ? 'Campus Tour & Fit Notes'
+                  : "Kate's Campus Tour & Fit Notes"}
               </h3>
               {savedBanner && (
                 <span className="text-xs font-semibold text-emerald-600">

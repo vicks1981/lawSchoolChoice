@@ -15,6 +15,7 @@ import {
   LrapQuality,
 } from '../types/lawSchool';
 import { CandidateProfile } from '../types/applicant';
+import { IS_DEMO_MODE } from '../utils/demoMode';
 
 interface ScholarshipModelerTabProps {
   schools: LawSchool[];
@@ -157,8 +158,8 @@ export const ScholarshipModelerTab: React.FC<ScholarshipModelerTabProps> = ({
               PSLF Modeler
             </h3>
             <p className="mt-1 text-xs leading-relaxed text-slate-700">
-              Law school financing works along two distinct tracks depending on
-              Kate&apos;s career path:
+              Law school financing works along two distinct tracks depending on{' '}
+              {IS_DEMO_MODE ? "the applicant's" : "Kate's"} career path:
             </p>
             <div className="mt-2.5 grid grid-cols-1 gap-2.5 sm:grid-cols-2 text-xs">
               <div className="rounded-lg border border-emerald-200 bg-white/90 p-3">
@@ -283,7 +284,9 @@ export const ScholarshipModelerTab: React.FC<ScholarshipModelerTabProps> = ({
                 <th className="px-3 py-3.5">Annual Tuition + Living</th>
                 <th className="px-3 py-3.5">ABA 509 Grants (25 / 50 / 75)</th>
                 <th className="px-3 py-3.5">
-                  Kate&apos;s Est. / Actual Grant ($/yr)
+                  {IS_DEMO_MODE
+                    ? 'Est. / Actual Grant ($/yr)'
+                    : "Kate's Est. / Actual Grant ($/yr)"}
                 </th>
                 <th className="px-3 py-3.5">3-Year Total Net Debt</th>
                 <th className="px-3 py-3.5">

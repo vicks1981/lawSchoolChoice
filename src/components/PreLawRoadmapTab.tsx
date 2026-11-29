@@ -22,6 +22,7 @@ import {
   PreLawMilestone,
   RoadmapPhase,
 } from '../types/applicant';
+import { IS_DEMO_MODE } from '../utils/demoMode';
 
 interface PreLawRoadmapTabProps {
   milestones: PreLawMilestone[];
@@ -165,7 +166,9 @@ export const PreLawRoadmapTab: React.FC<PreLawRoadmapTabProps> = ({
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = 'kate-vickers-2029-law-outreach-logs.csv';
+    link.download = IS_DEMO_MODE
+      ? 'demo-2029-law-outreach-logs.csv'
+      : 'kate-vickers-2029-law-outreach-logs.csv';
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -177,14 +180,19 @@ export const PreLawRoadmapTab: React.FC<PreLawRoadmapTabProps> = ({
         <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
           <div>
             <h3 className="text-base font-bold text-slate-900">
-              Kate&apos;s 2026–2029 Moravian Pre-Law Roadmap &amp; Rolling
-              Admissions Timeline
+              {IS_DEMO_MODE
+                ? '2026–2029 Pre-Law Roadmap & Rolling Admissions Timeline'
+                : "Kate's 2026–2029 Moravian Pre-Law Roadmap & Rolling Admissions Timeline"}
             </h3>
             <p className="mt-1 text-xs leading-relaxed text-slate-700 max-w-3xl">
               Law school applications for Fall 2029 (Class of 2032 J.D.) open on{' '}
-              <strong>September 1, 2028</strong> (the start of Kate&apos;s
-              senior year at Moravian University). Taking the official LSAT in{' '}
-              <strong>Spring or Summer 2028</strong> allows her to apply in{' '}
+              <strong>September 1, 2028</strong> (the start of{' '}
+              {IS_DEMO_MODE
+                ? 'senior year'
+                : "Kate's senior year at Moravian University"}
+              ). Taking the official LSAT in{' '}
+              <strong>Spring or Summer 2028</strong> allows{' '}
+              {IS_DEMO_MODE ? 'applying' : 'her to apply'} in{' '}
               <strong>September/October 2028</strong> when rolling admission
               seats and full-tuition merit scholarship budgets are at 100%.
             </p>
@@ -257,7 +265,7 @@ export const PreLawRoadmapTab: React.FC<PreLawRoadmapTabProps> = ({
             </h3>
             <p className="mt-1 text-xs text-slate-500">
               Add custom pre-law milestones, campus visits, or scholarship
-              interviews to Kate&apos;s roadmap.
+              interviews to {IS_DEMO_MODE ? 'the' : "Kate's"} roadmap.
             </p>
           </div>
           <button

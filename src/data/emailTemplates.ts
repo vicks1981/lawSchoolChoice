@@ -132,7 +132,7 @@ ${profile.candidateEmail} | ${profile.candidatePhone}`,
     label: 'Letter of Continued Interest (Waitlist / Hold Update)',
     category: 'Letter of Continued Interest (LOCI)',
     description:
-      'Reaffirm enthusiastic interest in a reach/target school while sharing new Moravian semester grades or honors thesis updates.',
+      'Reaffirm enthusiastic interest in a reach/target school while sharing new semester grades or honors thesis updates.',
     buildSubject: (school, profile) =>
       `Letter of Continued Interest & Academic Update — ${profile.candidateName} (LSAC #${profile.lsacAccountNumber})`,
     buildBody: (school, profile) =>

@@ -14,6 +14,7 @@ import {
 } from '../types/applicant';
 import { LawSchool } from '../types/lawSchool';
 import { PRE_LAW_EMAIL_TEMPLATES } from '../data/emailTemplates';
+import { IS_DEMO_MODE } from '../utils/demoMode';
 
 export function getLocalIsoDate(): string {
   const now = new Date();
@@ -142,7 +143,11 @@ export const EmailTemplateModal: React.FC<EmailTemplateModalProps> = ({
               className="inline-flex items-center gap-1.5 rounded-lg border border-white/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
             >
               <UserCheck className="h-3.5 w-3.5" />
-              {showProfileEditor ? 'Hide Profile' : 'Edit Kate’s Profile'}
+              {showProfileEditor
+                ? 'Hide Profile'
+                : IS_DEMO_MODE
+                ? 'Edit Demo Profile'
+                : 'Edit Kate’s Profile'}
             </button>
             <button
               type="button"

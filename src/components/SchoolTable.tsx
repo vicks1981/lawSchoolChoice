@@ -22,6 +22,7 @@ import {
 } from '../types/lawSchool';
 import { ApplicationStatus } from '../types/applicant';
 import { SortField } from './FilterBar';
+import { IS_DEMO_MODE } from '../utils/demoMode';
 
 interface SchoolTableProps {
   schools: LawSchool[];
@@ -156,7 +157,9 @@ export const SchoolTable: React.FC<SchoolTableProps> = ({
                   />
                 </button>
               </th>
-              <th className="px-3 py-3.5">Kate&apos;s Chance</th>
+              <th className="px-3 py-3.5">
+                {IS_DEMO_MODE ? 'Admission Chance' : "Kate's Chance"}
+              </th>
               <th className="px-3 py-3.5">
                 <div className="flex items-center gap-2">
                   <button
