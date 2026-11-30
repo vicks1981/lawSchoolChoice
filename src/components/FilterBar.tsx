@@ -12,7 +12,6 @@ import {
   Briefcase,
 } from 'lucide-react';
 import { AdmissionChance } from '../types/lawSchool';
-import { IS_DEMO_MODE } from '../utils/demoMode';
 
 export type SortField =
   | 'favorites'
@@ -104,11 +103,11 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           </select>
         </div>
 
-        {/* Kate's Admission Chance */}
+        {/* Admission Chance */}
         <div className="md:col-span-2">
           <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500">
             <Target className="h-3.5 w-3.5" />
-            {IS_DEMO_MODE ? 'Admission Chance' : "Kate's Chance"}
+            Admission Chance
           </label>
           <select
             value={filters.admissionChance}

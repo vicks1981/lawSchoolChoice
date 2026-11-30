@@ -147,7 +147,7 @@ export const EmailTemplateModal: React.FC<EmailTemplateModalProps> = ({
                 ? 'Hide Profile'
                 : IS_DEMO_MODE
                 ? 'Edit Demo Profile'
-                : 'Edit Kate’s Profile'}
+                : 'Edit Profile'}
             </button>
             <button
               type="button"

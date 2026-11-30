@@ -4,12 +4,21 @@ export interface CloudSyncConfig {
   autoSync: boolean;
 }
 
-const GIST_FILENAME = 'kate-law-2029-state.json';
+const DEFAULT_GIST_FILENAME = 'law-school-dashboard-state.json';
+
+// Preserves the existing filename when syncing against an already-created Gist
+// so legacy personal Gists keep updating in place without creating duplicate files.
+let activeGistFilename = DEFAULT_GIST_FILENAME;
+
+export function getActiveGistFilename(): string {
+  return activeGistFilename;
+}
 
 export async function createPrivateCloudSyncGist(
   githubToken: string,
   initialState: Record<string, unknown>
 ): Promise<{ gistId: string; htmlUrl: string }> {
+  activeGistFilename = DEFAULT_GIST_FILENAME;
   const res = await fetch('https://api.github.com/gists', {
     method: 'POST',
     headers: {
@@ -19,10 +28,10 @@ export async function createPrivateCloudSyncGist(
     },
     body: JSON.stringify({
       description:
-        'Kate Vickers - Class of 2029 Law School Choice Dashboard Cloud Sync State',
+        'Class of 2029 Law School Choice Dashboard — Private Cloud Sync State',
       public: false,
       files: {
-        [GIST_FILENAME]: {
+        [activeGistFilename]: {
           content: JSON.stringify(
             { ...initialState, updatedAt: new Date().toISOString() },
             null,
@@ -67,13 +76,21 @@ export async function pullCloudSyncGist(
   }
 
   const data = await res.json();
-  const fileObj =
-    data.files?.[GIST_FILENAME] || Object.values(data.files || {})[0];
-  if (!fileObj || typeof (fileObj as { content?: string }).content !== 'string') {
+  const files = (data.files || {}) as Record<string, { content?: string }>;
+  const matchedKey =
+    (files[DEFAULT_GIST_FILENAME] ? DEFAULT_GIST_FILENAME : undefined) ||
+    Object.keys(files).find((k) => k.endsWith('.json')) ||
+    Object.keys(files)[0];
+  const fileObj = matchedKey ? files[matchedKey] : undefined;
+  if (!fileObj || typeof fileObj.content !== 'string') {
     return null;
   }
 
-  return JSON.parse((fileObj as { content: string }).content);
+  if (matchedKey) {
+    activeGistFilename = matchedKey;
+  }
+
+  return JSON.parse(fileObj.content);
 }
 
 export async function pushCloudSyncGist(
@@ -92,7 +109,7 @@ export async function pushCloudSyncGist(
       },
       body: JSON.stringify({
         files: {
-          [GIST_FILENAME]: {
+          [activeGistFilename]: {
             content: JSON.stringify(
               { ...statePayload, updatedAt: new Date().toISOString() },
               null,

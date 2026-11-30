@@ -18,7 +18,6 @@ import {
   LawSchool,
 } from '../types/lawSchool';
 import { CandidateProfile } from '../types/applicant';
-import { IS_DEMO_MODE } from '../utils/demoMode';
 
 interface OutcomesComparisonTabProps {
   schools: LawSchool[];
@@ -47,9 +46,7 @@ export const OutcomesComparisonTab: React.FC<OutcomesComparisonTabProps> = ({
 
   const presets: { label: string; ids: string[] }[] = [
     {
-      label: IS_DEMO_MODE
-        ? 'Philly Metro Top 4 (Penn, Villanova, Temple, Drexel)'
-        : 'Philly / Delco Top 4 (Penn, Villanova, Temple, Drexel)',
+      label: 'Philly Metro Top 4 (Penn, Villanova, Temple, Drexel)',
       ids: ['penn-carey', 'villanova-widger', 'temple-beasley', 'drexel-kline'],
     },
     {

@@ -1,4 +1,5 @@
 node_modules
 dist
 data/user-state.json
+*.tsbuildinfo
 .DS_Store

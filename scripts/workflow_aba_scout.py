@@ -4,7 +4,7 @@ Disclosures and Employment Outcomes in parallel.
 
 Run via the `run_workflow` tool:
     run_workflow(
-        ScriptPath="/Users/danvickers/projects/lawSchoolChoice/scripts/workflow_aba_scout.py",
+        ScriptPath="scripts/workflow_aba_scout.py",
         Description="Scout ABA 509 Law School disclosures",
         Args={"state": "PA", "limit": 5}
     )

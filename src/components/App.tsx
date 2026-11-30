@@ -48,7 +48,7 @@ import {
   pullCloudSyncGist,
   pushCloudSyncGist,
 } from '../utils/cloudSync';
-import { anonymizeDemoCopy, IS_DEMO_MODE } from '../utils/demoMode';
+import { IS_DEMO_MODE } from '../utils/demoMode';
 
 type MainWorkspaceTab = 'schools' | 'scholarships' | 'outcomes' | 'roadmap';
 
@@ -68,13 +68,7 @@ const STORAGE_KEYS = {
 
 const getStore = (): Storage => (IS_DEMO_MODE ? sessionStorage : localStorage);
 
-const BASE_PRE_LAW_MILESTONES: PreLawMilestone[] = IS_DEMO_MODE
-  ? SEED_PRE_LAW_MILESTONES.map((m) => ({
-      ...m,
-      title: anonymizeDemoCopy(m.title),
-      notes: m.notes ? anonymizeDemoCopy(m.notes) : m.notes,
-    }))
-  : SEED_PRE_LAW_MILESTONES;
+const BASE_PRE_LAW_MILESTONES: PreLawMilestone[] = SEED_PRE_LAW_MILESTONES;
 
 const DEFAULT_FILTERS: FilterState = {
   searchQuery: '',
@@ -89,41 +83,23 @@ const DEFAULT_FILTERS: FilterState = {
   sortAsc: true,
 };
 
-const DEFAULT_CANDIDATE_PROFILE: CandidateProfile = IS_DEMO_MODE
-  ? {
-      candidateName: 'Jordan Taylor',
-      undergradSchool: 'Eastern PA University',
-      undergradMajor: 'Political Science',
-      gradYear: 2029,
-      targetEntryTerm: '2029',
-      lsatScore: 165,
-      diagnosticLsatScore: 156,
-      cumulativeGpa: 3.78,
-      lsacAccountNumber: 'L59001234',
-      candidateEmail: 'jordan.taylor2029@example.com',
-      candidatePhone: '(215) 555-0192',
-      homeBaseCity: 'Greater Philadelphia, PA',
-      careerInterestPrimary:
-        'Public Interest, Government Policy, Clerkships & Broad Legal Exploration',
-      annualFamilyContribution: 0,
-    }
-  : {
-      candidateName: 'Kate Vickers',
-      undergradSchool: 'Moravian University',
-      undergradMajor: 'Political Science',
-      gradYear: 2029,
-      targetEntryTerm: '2029',
-      lsatScore: 165,
-      diagnosticLsatScore: 156,
-      cumulativeGpa: 3.78,
-      lsacAccountNumber: 'L59202914',
-      candidateEmail: 'kate.vickers2029@example.com',
-      candidatePhone: '(610) 555-0192',
-      homeBaseCity: 'Delco / Bethlehem, PA',
-      careerInterestPrimary:
-        'Public Interest, Government Policy, Clerkships & Broad Legal Exploration',
-      annualFamilyContribution: 0,
-    };
+const DEFAULT_CANDIDATE_PROFILE: CandidateProfile = {
+  candidateName: 'Jordan Taylor',
+  undergradSchool: 'Eastern PA University',
+  undergradMajor: 'Political Science',
+  gradYear: 2029,
+  targetEntryTerm: '2029',
+  lsatScore: 165,
+  diagnosticLsatScore: 156,
+  cumulativeGpa: 3.78,
+  lsacAccountNumber: 'L59001234',
+  candidateEmail: 'jordan.taylor2029@example.com',
+  candidatePhone: '(215) 555-0192',
+  homeBaseCity: 'Greater Philadelphia, PA',
+  careerInterestPrimary:
+    'Public Interest, Government Policy, Clerkships & Broad Legal Exploration',
+  annualFamilyContribution: 0,
+};
 
 const INITIAL_FAVORITE_SCHOOL_IDS: string[] = [
   'villanova-widger',
@@ -153,9 +129,8 @@ const INITIAL_OUTREACH_LOGS: AdmissionsOutreachLog[] = [
     dateSent: '2026-11-10',
     category: 'Campus Visit & 1L Class Observation',
     status: 'Sent',
-    subjectLine: IS_DEMO_MODE
-      ? 'Prospective Fall 2029 Applicant Campus Visit & 1L Class Observation — Jordan Taylor'
-      : 'Prospective Fall 2029 Applicant Campus Visit & 1L Class Observation — Kate Vickers',
+    subjectLine:
+      'Prospective Fall 2029 Applicant Campus Visit & 1L Class Observation — Jordan Taylor',
     bodyText:
       'Inquired about observing a 1L Constitutional Law or Civil Procedure class and learning more about the Girard-diCarlo Public Interest Scholars program and CARES Clinic.',
   },
@@ -168,9 +143,8 @@ const INITIAL_OUTREACH_LOGS: AdmissionsOutreachLog[] = [
     dateSent: '2026-11-15',
     category: 'Public Interest / Clinic Inquiry',
     status: 'Sent',
-    subjectLine: IS_DEMO_MODE
-      ? 'Prospective Applicant Inquiry: Public Interest Fellowships & Clinics at Georgetown University Law Center (GULC) — Jordan Taylor'
-      : 'Prospective Applicant Inquiry: Public Interest Fellowships & Clinics at Georgetown University Law Center (GULC) — Kate Vickers',
+    subjectLine:
+      'Prospective Applicant Inquiry: Public Interest Fellowships & Clinics at Georgetown University Law Center (GULC) — Jordan Taylor',
     bodyText:
       'Inquired about the Blume Public Interest Law Scholars application timeline and Capitol Hill legislative clinic opportunities for a Political Science major.',
   },
@@ -774,7 +748,7 @@ export const App: React.FC = () => {
     link.href = url;
     link.download = IS_DEMO_MODE
       ? `demo-2029-law-school-backup-${getLocalIsoDate()}.json`
-      : `kate-vickers-2029-law-school-backup-${getLocalIsoDate()}.json`;
+      : `law-school-2029-backup-${getLocalIsoDate()}.json`;
     link.click();
     URL.revokeObjectURL(url);
   };
@@ -953,9 +927,7 @@ export const App: React.FC = () => {
                     Live ABA 509 Admissions &amp; Merit Aid Simulator
                   </div>
                   <div className="text-[11px] text-blue-200">
-                    {IS_DEMO_MODE
-                      ? 'Slide target LSAT or Cumulative GPA to recalculate all 60 schools'
-                      : "Slide Kate's target LSAT or Moravian GPA to recalculate all 60 schools"}
+                    Slide target LSAT or Cumulative GPA to recalculate all 60 schools
                   </div>
                 </div>
               </div>
@@ -990,9 +962,7 @@ export const App: React.FC = () => {
               <div className="md:col-span-4">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-blue-200">
-                    {IS_DEMO_MODE
-                      ? 'Cumulative LSAC GPA:'
-                      : 'Moravian Cumulative LSAC GPA:'}
+                    Cumulative LSAC GPA:
                   </span>
                   <span className="rounded bg-emerald-400 px-2 py-0.5 text-xs font-extrabold text-slate-950">
                     {profile.cumulativeGpa.toFixed(2)} GPA
@@ -1074,7 +1044,7 @@ export const App: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setIsCloudModalOpen(true)}
-                  title="Configure or view Moravian <-> Home Cloud Sync status"
+                  title="Configure or view Cloud Sync status across devices"
                   className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold border transition-colors ${
                     cloudConfig.gistId && cloudSyncStatus === 'synced'
                       ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40 hover:bg-emerald-500/30'
@@ -1093,7 +1063,7 @@ export const App: React.FC = () => {
                         : cloudSyncStatus === 'error'
                         ? 'Cloud Sync Error (Click)'
                         : 'Cloud Sync Active'
-                      : 'Setup Moravian Cloud Sync'}
+                      : 'Setup Cloud Sync'}
                   </span>
                 </button>
               )}
@@ -1117,7 +1087,7 @@ export const App: React.FC = () => {
                 title={
                   IS_DEMO_MODE
                     ? 'Export Demo Favorites, Notes, Grants & Roadmap Backup JSON'
-                    : "Export Kate's Favorites, Notes, Grants & Roadmap Backup JSON"
+                    : 'Export Favorites, Notes, Grants & Roadmap Backup JSON'
                 }
                 className="inline-flex items-center gap-1 rounded-lg border border-white/15 bg-white/10 px-2.5 py-1.5 text-xs font-semibold text-white hover:bg-white/20"
               >
@@ -1315,7 +1285,7 @@ export const App: React.FC = () => {
         onLogOutreach={(log) => setOutreachLogs((prev) => [log, ...prev])}
       />
 
-      {/* Moravian <-> Home Cloud Sync Modal */}
+      {/* Cross-Device Cloud Sync Modal */}
       <CloudSyncModal
         isOpen={isCloudModalOpen}
         config={cloudConfig}

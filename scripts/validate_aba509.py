@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """
 ABA Standard 509 Dataset Validator & Admissions / Merit Scholarship Simulator
-for Kate Vickers (Moravian University Political Science, Class of 2029).
+for prospective Class of 2029 J.D. applicants.
 
 Usage:
   python3 scripts/validate_aba509.py
@@ -61,7 +61,7 @@ def validate_dataset(data_path: Path, lsat: int, gpa: float) -> None:
     print(f"  <= 4h Drive from Home      : {within_4h}/{len(schools)} schools")
     print(f"  3-Yr Guaranteed Aid        : {non_conditional}/{len(schools)} schools (non-conditional)")
     print(f"  Public Interest / LRAP Top : {pi_leaders}/{len(schools)} schools")
-    print(f"  Kate's Chances ({lsat} / {gpa:.2f}) : {by_chance}")
+    print(f"  Simulated Chances ({lsat} / {gpa:.2f}) : {by_chance}")
 
 
 if __name__ == "__main__":

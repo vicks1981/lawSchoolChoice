@@ -156,7 +156,7 @@ export function estimateScholarshipAndCOA(
     grant75thPercentile,
   } = school.financials;
 
-  // Kate is a PA resident (Delco / Moravian University)
+  // Default public in-state tuition baseline uses PA residency for regional comparison
   const isInStatePA = school.actualStateCode === 'PA' && school.isPublic;
   const annualTuitionUsed = isInStatePA ? tuitionInState : tuitionOutOfState;
   const annualTotalCOA = annualTuitionUsed + estimatedLivingAndBooksAnnual;

@@ -6,12 +6,12 @@ export const SEED_PRE_LAW_MILESTONES: PreLawMilestone[] = [
     id: 'ms-soph-1',
     phase: 'Sophomore Year (2026–2027)',
     category: 'Academics & LORs',
-    title: 'Prioritize Moravian Cumulative GPA (LSAC CAS GPA Weighting)',
+    title: 'Prioritize Cumulative Undergraduate GPA (LSAC CAS GPA Weighting)',
     targetDate: '2026-12-15',
     status: 'In Progress',
     cost: 0,
     notes:
-      'Every undergraduate grade before her first bachelor’s degree counts in the LSAC Credential Assembly Service (CAS) GPA calculation. Protecting a 3.75–3.90+ GPA in Political Science courses unlocks 75th-percentile merit scholarships.',
+      'Every undergraduate grade before a first bachelor’s degree counts in the LSAC Credential Assembly Service (CAS) GPA calculation. Protecting a 3.75–3.90+ GPA unlocks 75th-percentile merit scholarships.',
   },
   {
     id: 'ms-soph-2',
@@ -22,7 +22,7 @@ export const SEED_PRE_LAW_MILESTONES: PreLawMilestone[] = [
     status: 'Planned',
     cost: 0,
     notes:
-      'Take upper-level Political Science / Constitutional Law seminars at Moravian, attend office hours, and save graded research papers so professors can write detailed academic LORs in Spring 2028.',
+      'Take upper-level Political Science / Constitutional Law seminars, attend office hours, and save graded research papers so professors can write detailed academic LORs in Spring 2028.',
   },
   {
     id: 'ms-soph-3',
@@ -34,7 +34,7 @@ export const SEED_PRE_LAW_MILESTONES: PreLawMilestone[] = [
     cost: 0,
     externalUrl: 'https://www.lsac.org',
     notes:
-      'Opt into the LSAC Candidate Referral Service (CRS) early so law schools automatically email application fee waivers once her first official LSAT score posts.',
+      'Opt into the LSAC Candidate Referral Service (CRS) early so law schools automatically email application fee waivers once the first official LSAT score posts.',
   },
   {
     id: 'ms-soph-4',
@@ -45,7 +45,7 @@ export const SEED_PRE_LAW_MILESTONES: PreLawMilestone[] = [
     status: 'Planned',
     cost: 0,
     notes:
-      'Target a summer internship with a local Legal Aid organization, District Attorney/Public Defender office, federal/state legislator, or Lehigh Valley/Philadelphia court to test career interests and anchor her Personal Statement.',
+      'Target a summer internship with a local Legal Aid organization, District Attorney/Public Defender office, federal/state legislator, or regional court to test career interests and anchor the Personal Statement.',
   },
 
   // ==================== PHASE 2: JUNIOR YEAR (2027–2028) ====================
@@ -105,7 +105,7 @@ export const SEED_PRE_LAW_MILESTONES: PreLawMilestone[] = [
     status: 'Planned',
     cost: 0,
     notes:
-      'Provide recommenders with her Moravian transcript, resume, graded writing samples, and a bulleted summary of her public interest / legal policy goals with a July 31, 2028 upload deadline.',
+      'Provide recommenders with an unofficial undergraduate transcript, resume, graded writing samples, and a bulleted summary of public interest / legal policy goals with a July 31, 2028 upload deadline.',
   },
 
   // ==================== PHASE 3: RISING SENIOR SUMMER (SUMMER 2028) ====================
@@ -119,7 +119,7 @@ export const SEED_PRE_LAW_MILESTONES: PreLawMilestone[] = [
     cost: 207,
     externalUrl: 'https://www.lsac.org/applying-law-school/jd-application-process/credential-assembly-service-cas',
     notes:
-      'Request official transcripts from Moravian University (and any dual-enrollment college credits from high school) after Junior Spring grades post.',
+      'Request official transcripts from your undergraduate institution (and any dual-enrollment college credits from high school) after Junior Spring grades post.',
   },
   {
     id: 'ms-sum-2',
@@ -130,7 +130,7 @@ export const SEED_PRE_LAW_MILESTONES: PreLawMilestone[] = [
     status: 'Planned',
     cost: 0,
     notes:
-      'Connect her Moravian Political Science research and internship experiences into a cohesive 2-page narrative on why a J.D. is the next step.',
+      'Connect undergraduate Political Science research and internship experiences into a cohesive 2-page narrative on why a J.D. is the next step.',
   },
   {
     id: 'ms-sum-3',
@@ -204,11 +204,11 @@ export const SEED_PRE_LAW_MILESTONES: PreLawMilestone[] = [
     id: 'ms-sr-5',
     phase: 'Senior Application Cycle (2028–2029)',
     category: 'Applications & Aid',
-    title: 'Submit First 1L Seat Deposit & Graduate from Moravian University!',
+    title: 'Submit First 1L Seat Deposit & Graduate!',
     targetDate: '2029-04-15',
     status: 'Planned',
     cost: 500,
     notes:
-      'Lock in her Class of 2032 J.D. seat and celebrate graduating from Moravian University in May 2029!',
+      'Lock in your Class of 2032 J.D. seat and celebrate undergraduate graduation in May 2029!',
   },
 ];

@@ -184,7 +184,7 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
             </div>
             <div>
               <h3 className="text-base font-bold">
-                Moravian &harr; Home Cloud Sync Setup
+                Cross-Device Cloud Sync Setup
               </h3>
               <p className="text-xs text-slate-300">
                 Real-time GitHub Gist cloud database sync across any browser or
@@ -209,8 +209,8 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
               How Cloud Sync Works (Zero Backend Servers Required)
             </div>
             <p className="mt-1">
-              Your dashboard state (Kate&apos;s LSAT/GPA sliders, starred
-              favorites, scholarship offers, notes, and roadmap) is stored in a{' '}
+              Your dashboard state (LSAT/GPA sliders, starred favorites,
+              scholarship offers, notes, and roadmap) is stored in a{' '}
               <strong>private GitHub Gist</strong> on your GitHub account.
               Credentials stay strictly in your browser&apos;s{' '}
               <code>localStorage</code> and are never committed to the public
@@ -237,7 +237,7 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
                 2. GitHub Personal Access Token (&ldquo;gist&rdquo; scope)
               </label>
               <a
-                href="https://github.com/settings/tokens/new?description=Kate+Law+2029+Dashboard+Sync&scopes=gist"
+                href="https://github.com/settings/tokens/new?description=Law+School+2029+Dashboard+Sync&scopes=gist"
                 target="_blank"
                 rel="noreferrer"
                 className="inline-flex items-center gap-1 font-semibold text-[#1E3A8A] hover:underline"
@@ -266,10 +266,7 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
                 onChange={(e) => setAutoSync(e.target.checked)}
                 className="h-4 w-4 rounded border-slate-300 text-[#1E3A8A]"
               />
-              <span>
-                Automatically sync every change between Kate at Moravian &amp;
-                Home
-              </span>
+              <span>Automatically sync changes across paired devices</span>
             </label>
             {lastSyncedAt && (
               <span className="text-[11px] text-emerald-700 font-semibold">
@@ -289,20 +286,19 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
             </div>
           )}
 
-          {/* 1-Click Magic Setup Link for Kate */}
+          {/* 1-Click Magic Device Pairing Link */}
           {gistId.trim() && githubToken.trim() && (
             <div className="rounded-xl border border-amber-200 bg-amber-50 p-3.5">
               <div className="flex items-center justify-between gap-2">
                 <div>
                   <div className="flex items-center gap-1 font-bold text-amber-950">
                     <Sparkles className="h-3.5 w-3.5 text-amber-600" />
-                    Send Magic Auto-Connect Link to Kate
+                    Pair Another Device via Magic Sync Link
                   </div>
                   <p className="mt-0.5 text-[11px] text-amber-800">
-                    Copies the GitHub Pages URL with an encrypted-in-fragment{' '}
-                    <code>#sync=...</code> key. When Kate clicks it once on her
-                    laptop or phone at Moravian, her browser automatically Pairs
-                    &amp; Syncs!
+                    Copies the dashboard URL with a URL-fragment{' '}
+                    <code>#sync=...</code> key. Opening it once on another
+                    laptop or phone automatically pairs and syncs!
                   </p>
                 </div>
                 <button
@@ -318,7 +314,7 @@ export const CloudSyncModal: React.FC<CloudSyncModalProps> = ({
                   ) : (
                     <>
                       <Copy className="h-3.5 w-3.5" />
-                      Copy Kate&apos;s Link
+                      Copy Sync Link
                     </>
                   )}
                 </button>
